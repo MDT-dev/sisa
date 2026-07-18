@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="pt-AO">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portal de Pagamentos · SISA UNIMETRO</title>
+<!-- Font Awesome 6 (gratuito) -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --tinta:#10243E;
+    --tinta-2:#1B3A5C;
+    --papel:#F3F1EA;
+    --cartao:#FFFFFF;
+    --ouro:#D7A22C;
+    --ouro-escuro:#B7861E;
+    --verde:#1F7A54;
+    --verde-bg:#E4F3EC;
+    --vermelho:#C13B3B;
+    --vermelho-bg:#FBEAEA;
+    --ambar:#B4791F;
+    --ambar-bg:#FBF0DE;
+    --cinza:#7C8598;
+    --cinza-bg:#EEEDE6;
+    --linha:#DAD4C6;
+    --texto:#1C2430;
+    --texto-suave:#5B6472;
+    --sombra: 0 12px 30px -14px rgba(16,36,62,0.28);
+    --font-display:'Space Grotesk', sans-serif;
+    --font-body:'IBM Plex Sans', sans-serif;
+    --font-mono:'IBM Plex Mono', monospace;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:var(--font-body);
+    background:var(--papel);
+    color:var(--texto);
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  h1,h2,h3,.display{font-family:var(--font-display);}
+  button{font-family:inherit;cursor:pointer;}
+  input,select{font-family:inherit;}
+  .hidden{display:none !important;}
+  a{color:inherit;}
+  ::selection{background:var(--ouro);color:var(--tinta);}
+  :focus-visible{outline:2.5px solid var(--ouro);outline-offset:2px;}
+
+  /* ---------- layout shells ---------- */
+  #root{min-height:100vh;}
+  .container{max-width:1080px;margin:0 auto;padding:0 20px;}
+
+  /* ---------- badge ---------- */
+  .badge-proto{
+    display:inline-flex;align-items:center;gap:6px;
+    font-family:var(--font-mono);font-size:11px;letter-spacing:.08em;
+    background:rgba(215,162,44,0.16);color:var(--ouro-escuro);
+    border:1px solid rgba(215,162,44,0.4);
+    padding:4px 9px;border-radius:20px;text-transform:uppercase;
+  }
+  .badge-proto .dot{width:6px;height:6px;border-radius:50%;background:var(--ouro-escuro);}
+
+  /* ============ LOGIN ============ */
+  #screen-login{
+    min-height:100vh;
+    display:grid;
+    grid-template-columns: 1.1fr 1fr;
+  }
+  @media (max-width: 860px){
+    #screen-login{grid-template-columns:1fr; grid-template-rows:auto auto;}
+  }
+  .login-brand{
+    background:radial-gradient(120% 140% at 15% 0%, var(--tinta-2) 0%, var(--tinta) 60%);
+    color:#fff;
+    padding:56px 44px;
+    display:flex;flex-direction:column;justify-content:space-between;
+    position:relative;
+    overflow:hidden;
+  }
+  .login-brand::after{
+    content:"";position:absolute;right:-90px;bottom:-90px;width:280px;height:280px;
+    border:1.5px solid rgba(255,255,255,0.08);border-radius:50%;
+  }
+  .login-brand::before{
+    content:"";position:absolute;right:-40px;bottom:-40px;width:280px;height:280px;
+    border:1.5px solid rgba(255,255,255,0.06);border-radius:50%;
+  }
+  .mark{display:flex;align-items:center;gap:12px;}
+  .mark svg{flex-shrink:0;}
+  .mark-text{line-height:1.15;}
+  .mark-text .top{font-family:var(--font-mono);font-size:11px;letter-spacing:.16em;color:var(--ouro);text-transform:uppercase;}
+  .mark-text .name{font-family:var(--font-display);font-weight:700;font-size:20px;}
+  .brand-tagline{font-family:var(--font-display);font-weight:600;font-size:clamp(24px,3.2vw,34px);line-height:1.2;max-width:460px;margin-top:40px;}
+  .brand-sub{color:rgba(255,255,255,0.72);margin-top:14px;max-width:420px;font-size:15px;line-height:1.55;}
+  .method-preview{display:flex;gap:10px;margin-top:36px;flex-wrap:wrap;position:relative;z-index:1;}
+  .method-chip{
+    display:flex;align-items:center;gap:8px;
+    background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.14);
+    padding:9px 13px;border-radius:10px;font-size:12.5px;color:#EFE9DA;
+  }
+  .method-chip i{color:var(--ouro);font-size:15px;}
+  .login-foot{font-size:12px;color:rgba(255,255,255,0.45);position:relative;z-index:1;}
+
+  .login-panel{
+    display:flex;align-items:center;justify-content:center;
+    padding:44px 28px;
+  }
+  .login-card{
+    width:100%;max-width:380px;
+    background:var(--cartao);
+    border-radius:18px;
+    padding:34px 30px 26px;
+    box-shadow:var(--sombra);
+    position:relative;
+  }
+  .login-card h2{margin:0 0 4px;font-size:22px;color:var(--tinta);}
+  .login-card p.lead{margin:0 0 26px;color:var(--texto-suave);font-size:13.5px;}
+  .field{margin-bottom:16px;}
+  .field label{display:block;font-size:12.5px;font-weight:600;color:var(--tinta);margin-bottom:6px;}
+  .field input,.field select{
+    width:100%;padding:11px 13px;border-radius:9px;border:1.5px solid var(--linha);
+    background:#FBFAF7;font-size:14.5px;color:var(--texto);
+  }
+  .field input:focus,.field select:focus{border-color:var(--ouro);background:#fff;}
+  .btn-primary{
+    width:100%;padding:12px 16px;border-radius:10px;border:none;
+    background:var(--ouro);color:var(--tinta);font-weight:700;font-size:14.5px;
+    transition:transform .12s ease, background .15s ease;
+    margin-top:6px;
+  }
+  .btn-primary:hover{background:var(--ouro-escuro);}
+  .btn-primary:active{transform:scale(.98);}
+  .btn-primary:disabled{opacity:.55;cursor:not-allowed;}
+  .btn-secondary{
+    background:var(--tinta);color:#fff;border:none;padding:10px 18px;
+    border-radius:10px;font-weight:600;font-size:13.5px;
+    transition:transform .12s ease, background .15s ease;
+  }
+  .btn-secondary:hover{background:var(--tinta-2);}
+  .btn-secondary:active{transform:scale(.98);}
+  .login-error{
+    background:var(--vermelho-bg);color:var(--vermelho);font-size:12.5px;
+    padding:9px 11px;border-radius:8px;margin-bottom:14px;display:none;
+  }
+  .login-error.show{display:block;}
+
+  .perf{
+    position:relative;height:0;border-top:2px dashed var(--linha);margin:24px -30px 18px;
+  }
+  .perf::before,.perf::after{
+    content:"";position:absolute;top:-9px;width:18px;height:18px;border-radius:50%;
+    background:var(--papel);
+  }
+  .perf::before{left:-9px;}
+  .perf::after{right:-9px;}
+
+  .demo-title{font-size:11.5px;font-weight:700;letter-spacing:.05em;color:var(--texto-suave);text-transform:uppercase;margin:0 0 10px;}
+  .demo-list{display:flex;flex-direction:column;gap:8px;}
+  .demo-chip{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    width:100%;text-align:left;background:#FBFAF7;border:1.5px solid var(--linha);
+    border-radius:10px;padding:10px 12px;
+  }
+  .demo-chip:hover{border-color:var(--ouro);}
+  .demo-chip .who{display:flex;flex-direction:column;}
+  .demo-chip .who b{font-size:13px;color:var(--tinta);}
+  .demo-chip .who span{font-size:11.5px;color:var(--texto-suave);}
+  .demo-chip .tag{font-family:var(--font-mono);font-size:10.5px;padding:3px 7px;border-radius:6px;}
+  .tag-fin{background:var(--verde-bg);color:var(--verde);}
+  .tag-nfin{background:var(--ambar-bg);color:var(--ambar);}
+  .tag-bloq{background:var(--vermelho-bg);color:var(--vermelho);}
+  .reset-link{display:block;text-align:center;margin-top:16px;font-size:11.5px;color:var(--texto-suave);background:none;border:none;text-decoration:underline;text-underline-offset:2px;}
+
+  /* ============ BLOCKED SCREEN ============ */
+  #screen-blocked{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:30px;}
+  .blocked-card{max-width:460px;background:var(--cartao);border-radius:18px;padding:36px 32px;box-shadow:var(--sombra);text-align:center;}
+  .blocked-icon{width:52px;height:52px;border-radius:50%;background:var(--vermelho-bg);display:flex;align-items:center;justify-content:center;margin:0 auto 18px;color:var(--vermelho);font-size:24px;}
+  .blocked-card h2{color:var(--tinta);margin:0 0 10px;}
+  .blocked-card p{color:var(--texto-suave);font-size:14px;line-height:1.6;margin:0 0 22px;}
+  .blocked-info{background:var(--papel);border-radius:10px;padding:14px;font-size:13px;text-align:left;color:var(--texto);margin-bottom:22px;}
+  .blocked-info b{color:var(--tinta);}
+  .btn-secondary-outline{background:none;border:1.5px solid var(--linha);color:var(--tinta);padding:10px 18px;border-radius:10px;font-weight:600;font-size:13.5px;}
+  .btn-secondary-outline:hover{border-color:var(--tinta);}
+
+  /* ============ APP SHELL ============ */
+  #screen-app{min-height:100vh;display:flex;flex-direction:column;}
+  #app-header{background:var(--tinta);color:#fff;padding:20px 0;}
+  .header-row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+  .who-block{display:flex;align-items:center;gap:14px;}
+  .avatar{
+    width:46px;height:46px;border-radius:50%;background:var(--ouro);color:var(--tinta);
+    display:flex;align-items:center;justify-content:center;font-family:var(--font-display);
+    font-weight:700;font-size:16px;flex-shrink:0;
+  }
+  .who-name{font-family:var(--font-display);font-weight:600;font-size:16px;}
+  .who-meta{font-size:12px;color:rgba(255,255,255,0.65);margin-top:2px;}
+  .who-meta span{font-family:var(--font-mono);}
+  .header-actions{display:flex;align-items:center;gap:10px;}
+  .btn-ghost{
+    background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);color:#fff;
+    padding:8px 14px;border-radius:9px;font-size:12.5px;font-weight:600;
+  }
+  .btn-ghost:hover{background:rgba(255,255,255,0.16);}
+
+  .summary-strip{display:flex;gap:12px;margin-top:20px;flex-wrap:wrap;}
+  .summary-card{
+    flex:1;min-width:150px;
+    background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);
+    border-radius:12px;padding:13px 15px;
+  }
+  .summary-card .label{font-size:11px;color:rgba(255,255,255,0.6);text-transform:uppercase;letter-spacing:.04em;}
+  .summary-card .value{font-family:var(--font-mono);font-weight:600;font-size:18px;margin-top:5px;}
+  .summary-card.owed .value{color:#F3B95A;}
+  .summary-card.paid .value{color:#6FD3A6;}
+
+  #tabs{background:var(--cartao);border-bottom:1px solid var(--linha);position:sticky;top:0;z-index:5;}
+  .tabs-row{display:flex;gap:4px;overflow-x:auto;}
+  .tab-btn{
+    background:none;border:none;padding:14px 16px;font-size:13.5px;font-weight:600;color:var(--texto-suave);
+    border-bottom:2.5px solid transparent;white-space:nowrap;
+  }
+  .tab-btn.active{color:var(--tinta);border-color:var(--ouro);}
+
+  #tab-content{flex:1;padding:26px 0 60px;}
+
+  /* ============ MENU CATEGORIES ============ */
+  .menu-categories{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));
+    gap:16px;
+    margin-bottom:28px;
+  }
+  .menu-category{
+    background:var(--cartao);
+    border-radius:14px;
+    padding:20px 16px;
+    box-shadow:var(--sombra);
+    cursor:pointer;
+    transition:transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+    border:2px solid transparent;
+    text-align:center;
+  }
+  .menu-category:hover{
+    transform:translateY(-2px);
+    box-shadow:0 16px 40px -14px rgba(16,36,62,0.35);
+  }
+  .menu-category.active{
+    border-color:var(--ouro);
+    background:var(--papel);
+  }
+  .menu-category .cat-icon{
+    font-size:28px;
+    margin-bottom:8px;
+    display:block;
+    line-height:1.2;
+    color:var(--tinta-2);
+  }
+  .menu-category .cat-title{
+    font-family:var(--font-display);
+    font-weight:600;
+    font-size:14px;
+    color:var(--tinta);
+  }
+  .menu-category .cat-status{
+    font-size:11px;
+    color:var(--texto-suave);
+    margin-top:4px;
+  }
+  .menu-category .cat-badge{
+    display:inline-block;
+    font-size:10px;
+    font-weight:700;
+    padding:3px 8px;
+    border-radius:12px;
+    margin-top:6px;
+  }
+  .cat-badge.pago{background:var(--verde-bg);color:var(--verde);}
+  .cat-badge.pendente{background:var(--ambar-bg);color:var(--ambar);}
+  .cat-badge.vencido{background:var(--vermelho-bg);color:var(--vermelho);}
+  .cat-badge.bloqueado{background:var(--cinza-bg);color:var(--cinza);}
+  .cat-badge.parcial{background:var(--ambar-bg);color:var(--ambar);}
+
+  /* ============ CARDS: ITEMS ============ */
+  .items-grid{display:grid;grid-template-columns:repeat(auto-fill, minmax(280px,1fr));gap:16px;}
+  .item-card{
+    background:var(--cartao);border-radius:14px;box-shadow:var(--sombra);
+    overflow:hidden;display:flex;flex-direction:column;
+  }
+  .item-card .item-top{padding:16px 18px 14px;}
+  .item-card .item-title{font-family:var(--font-display);font-weight:600;font-size:15.5px;color:var(--tinta);margin:0 0 3px;}
+  .item-card .item-desc{font-size:12.5px;color:var(--texto-suave);margin:0;line-height:1.5;}
+  .item-card .item-divider{position:relative;height:0;border-top:2px dashed var(--linha);margin:0 -0px;}
+  .item-card .item-divider::before,.item-card .item-divider::after{content:"";position:absolute;top:-8px;width:16px;height:16px;border-radius:50%;background:var(--papel);}
+  .item-card .item-divider::before{left:-8px;}
+  .item-card .item-divider::after{right:-8px;}
+  .item-card .item-bottom{padding:14px 18px 18px;display:flex;flex-direction:column;gap:12px;}
+  .item-card .item-row{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .item-card .valor{font-family:var(--font-mono);font-weight:600;font-size:17px;color:var(--tinta);}
+  .status-pill{
+    display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;
+    padding:4px 9px;border-radius:20px;
+  }
+  .status-pill i{font-size:11px;}
+  .status-pago{background:var(--verde-bg);color:var(--verde);}
+  .status-pendente{background:var(--ambar-bg);color:var(--ambar);}
+  .status-vencido{background:var(--vermelho-bg);color:var(--vermelho);}
+  .status-bloqueado{background:var(--cinza-bg);color:var(--cinza);}
+  .item-meta{font-size:11.5px;color:var(--texto-suave);}
+  .btn-pagar{
+    background:var(--ouro);color:var(--tinta);border:none;padding:9px 14px;border-radius:9px;font-weight:700;font-size:13px;
+  }
+  .btn-pagar:hover{background:var(--ouro-escuro);}
+  .btn-view{
+    background:none;border:1.5px solid var(--linha);color:var(--tinta);padding:8px 14px;border-radius:9px;font-weight:600;font-size:12.5px;
+  }
+  .btn-view:hover{border-color:var(--tinta);}
+
+  .section-title{font-family:var(--font-display);font-weight:600;font-size:18px;color:var(--tinta);margin:0 0 16px;}
+  .section-subtitle{font-size:13px;color:var(--texto-suave);margin:0 0 20px;}
+  .empty-state{
+    background:var(--cartao);border-radius:14px;padding:32px;text-align:center;color:var(--texto-suave);
+    box-shadow:var(--sombra);font-size:13.5px;
+  }
+
+  /* ============ HISTÓRICO ============ */
+  .hist-list{display:flex;flex-direction:column;gap:10px;}
+  .hist-item{
+    background:var(--cartao);border-radius:12px;box-shadow:var(--sombra);
+    padding:13px 16px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  }
+  .hist-left{display:flex;align-items:center;gap:12px;}
+  .hist-icon{width:36px;height:36px;border-radius:50%;background:var(--verde-bg);color:var(--verde);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:16px;}
+  .hist-title{font-size:13.5px;font-weight:600;color:var(--tinta);}
+  .hist-sub{font-size:11.5px;color:var(--texto-suave);margin-top:2px;}
+  .hist-right{text-align:right;}
+  .hist-valor{font-family:var(--font-mono);font-weight:600;font-size:14.5px;color:var(--tinta);}
+  .hist-ref{font-family:var(--font-mono);font-size:10.5px;color:var(--texto-suave);margin-top:2px;}
+
+  /* ============ REQUISIÇÕES ============ */
+  .req-list{display:flex;flex-direction:column;gap:10px;margin-bottom:22px;}
+  .req-item{
+    background:var(--cartao);border-radius:12px;box-shadow:var(--sombra);padding:14px 16px;
+    display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  }
+  .req-title{font-size:13.5px;font-weight:600;color:var(--tinta);}
+  .req-sub{font-size:11.5px;color:var(--texto-suave);margin-top:3px;}
+  .req-actions{display:flex;gap:8px;align-items:center;}
+  .btn-new-req{
+    background:var(--tinta);color:#fff;border:none;padding:11px 18px;border-radius:10px;font-weight:600;font-size:13.5px;
+    display:inline-flex;align-items:center;gap:8px;
+  }
+  .btn-new-req:hover{background:var(--tinta-2);}
+  .btn-small-pay{
+    background:var(--ouro);color:var(--tinta);border:none;padding:6px 12px;border-radius:7px;font-weight:700;font-size:11.5px;
+  }
+  .btn-small-pay:hover{background:var(--ouro-escuro);}
+  .lock-note{display:flex;gap:8px;align-items:flex-start;background:var(--cinza-bg);color:var(--texto-suave);font-size:12px;padding:9px 10px;border-radius:8px;line-height:1.5;}
+  .lock-note i{font-size:15px;flex-shrink:0;margin-top:1px;color:var(--cinza);}
+
+  /* ============ MODAL ============ */
+  #modal-overlay{
+    position:fixed;inset:0;background:rgba(16,24,36,0.55);backdrop-filter:blur(2px);
+    display:flex;align-items:flex-end;justify-content:center;z-index:50;padding:0;
+  }
+  @media (min-width:640px){ #modal-overlay{align-items:center;padding:20px;} }
+  .modal-box{
+    background:var(--cartao);width:100%;max-width:440px;border-radius:20px 20px 0 0;
+    max-height:92vh;overflow-y:auto;box-shadow:0 -10px 40px rgba(0,0,0,0.25);
+    animation:slideUp .28s cubic-bezier(.2,.9,.3,1);
+  }
+  @media (min-width:640px){ .modal-box{border-radius:18px;} }
+  @keyframes slideUp{ from{transform:translateY(24px);opacity:0;} to{transform:translateY(0);opacity:1;} }
+  @media (prefers-reduced-motion: reduce){ .modal-box{animation:none;} .receipt-print{animation:none !important;} }
+
+  .modal-head{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 6px;}
+  .modal-head h3{margin:0;font-size:16.5px;color:var(--tinta);}
+  .btn-close{background:none;border:none;color:var(--texto-suave);padding:6px;border-radius:50%;font-size:18px;}
+  .btn-close:hover{background:var(--papel);}
+  .modal-body{padding:8px 20px 24px;}
+
+  .method-option{
+    display:flex;align-items:center;gap:13px;width:100%;text-align:left;
+    background:#FBFAF7;border:1.5px solid var(--linha);border-radius:12px;padding:13px 14px;margin-bottom:10px;
+  }
+  .method-option:hover{border-color:var(--ouro);}
+  .method-option .m-icon{width:38px;height:38px;border-radius:10px;background:var(--tinta);color:var(--ouro);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:18px;}
+  .method-option .m-name{font-weight:600;font-size:13.5px;color:var(--tinta);}
+  .method-option .m-desc{font-size:11.5px;color:var(--texto-suave);margin-top:2px;}
+
+  .pay-summary{background:var(--papel);border-radius:10px;padding:12px 14px;margin-bottom:16px;}
+  .pay-summary .row{display:flex;justify-content:space-between;font-size:12.5px;color:var(--texto-suave);margin-bottom:4px;}
+  .pay-summary .row b{color:var(--tinta);font-family:var(--font-mono);}
+  .field-hint{font-size:11.5px;color:var(--texto-suave);margin-top:5px;}
+
+  .ref-box{background:var(--tinta);border-radius:12px;padding:18px;color:#fff;margin-bottom:14px;}
+  .ref-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px dashed rgba(255,255,255,0.18);}
+  .ref-row:last-child{border-bottom:none;}
+  .ref-label{font-size:11px;color:rgba(255,255,255,0.6);text-transform:uppercase;letter-spacing:.05em;}
+  .ref-value{font-family:var(--font-mono);font-weight:600;font-size:15px;color:var(--ouro);}
+  .btn-copy{background:rgba(255,255,255,0.9);color:var(--tinta);border:none;font-size:11px;font-weight:700;padding:8px 12px;border-radius:8px;width:100%;margin-top:10px;}
+
+  .loading-row{display:flex;align-items:center;gap:10px;justify-content:center;padding:20px 0;color:var(--texto-suave);font-size:13px;}
+  .spinner{width:18px;height:18px;border-radius:50%;border:2.5px solid var(--linha);border-top-color:var(--ouro);animation:spin .7s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  .receipt-print{animation:printUp .5s cubic-bezier(.2,.85,.3,1);}
+  @keyframes printUp{from{transform:translateY(30px);opacity:0;} to{transform:translateY(0);opacity:1;}}
+  .receipt{border:1.5px solid var(--linha);border-radius:12px;overflow:hidden;}
+  .receipt-head{background:var(--verde-bg);color:var(--verde);padding:16px;text-align:center;}
+  .receipt-head .check-circle{width:40px;height:40px;border-radius:50%;background:var(--verde);color:#fff;display:flex;align-items:center;justify-content:center;margin:0 auto 8px;font-size:20px;}
+  .receipt-body{padding:16px;}
+  .receipt-row{display:flex;justify-content:space-between;font-size:12.5px;padding:6px 0;border-bottom:1px dashed var(--linha);}
+  .receipt-row:last-child{border-bottom:none;}
+  .receipt-row .k{color:var(--texto-suave);}
+  .receipt-row .v{font-family:var(--font-mono);font-weight:600;color:var(--tinta);text-align:right;}
+
+  .form-select{width:100%;padding:11px 13px;border-radius:9px;border:1.5px solid var(--linha);background:#FBFAF7;font-size:13.5px;}
+  .toast{
+    position:fixed;bottom:22px;left:50%;transform:translateX(-50%);
+    background:var(--tinta);color:#fff;padding:11px 20px;border-radius:10px;font-size:13px;
+    box-shadow:var(--sombra);z-index:100;opacity:0;pointer-events:none;transition:opacity .25s ease, transform .25s ease;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(-4px);}
+
+  footer.app-footer{text-align:center;padding:18px 0 30px;color:var(--texto-suave);font-size:11.5px;}
+</style>
+</head>
+<body>
+<div id="root">
+
+  <!-- ============ LOGIN ============ -->
+  <div id="screen-login" class="screen">
+    <div class="login-brand">
+      <div>
+        <div class="mark">
+          <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
+            <rect x="1" y="1" width="42" height="42" rx="12" stroke="var(--ouro)" stroke-width="1.4"/>
+            <path d="M12 27V17.5L22 13l10 4.5V27" stroke="var(--ouro)" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M16 22.5V29.5L22 32L28 29.5V22.5" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>
+            <circle cx="22" cy="17.5" r="1.6" fill="var(--ouro)"/>
+          </svg>
+          <div class="mark-text">
+            <div class="top">Unimetro</div>
+            <div class="name">SISA</div>
+          </div>
+        </div>
+        <div class="brand-tagline">Pague os seus emolumentos sem sair de casa.</div>
+        <div class="brand-sub">Propinas, matrícula, cartão de estudante, monografia e mais — com Multicaixa Express, Referência ou Unitel Money. Sem filas na Secretaria.</div>
+        <div class="method-preview">
+          <div class="method-chip"><i class="fas fa-mobile-alt"></i> Multicaixa Express</div>
+          <div class="method-chip"><i class="fas fa-hashtag"></i> Referência</div>
+          <div class="method-chip"><i class="fas fa-wallet"></i> Unitel Money</div>
+        </div>
+      </div>
+      <div class="login-foot">© 2026 Universidade Metropolitana de Angola — Protótipo conceptual, não afiliado ao sistema SISA oficial.</div>
+    </div>
+
+    <div class="login-panel">
+      <div class="login-card">
+        <span class="badge-proto"><span class="dot"></span>Protótipo</span>
+        <h2 style="margin-top:14px;">Acesso do estudante</h2>
+        <p class="lead">Introduza os seus dados para consultar e pagar os seus emolumentos.</p>
+
+        <div class="login-error" id="login-error"></div>
+
+        <form id="login-form">
+          <div class="field">
+            <label for="in-numero">Número de estudante</label>
+            <input id="in-numero" type="text" inputmode="numeric" placeholder="Ex: 20221034" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="in-senha">Senha</label>
+            <input id="in-senha" type="password" placeholder="••••••••" autocomplete="off">
+          </div>
+          <button type="submit" class="btn-primary">Entrar</button>
+        </form>
+
+        <div class="perf"></div>
+
+        <p class="demo-title">Contas de demonstração</p>
+        <div class="demo-list">
+          <button class="demo-chip" data-demo="20221034">
+            <span class="who"><b>João Manuel</b><span>Eng. Informática · 4º ano</span></span>
+            <span class="tag tag-nfin">Não finalista</span>
+          </button>
+          <button class="demo-chip" data-demo="20191078">
+            <span class="who"><b>Beatriz dos Santos</b><span>Direito · 5º ano</span></span>
+            <span class="tag tag-fin">Finalista</span>
+          </button>
+          <button class="demo-chip" data-demo="20201002">
+            <span class="who"><b>Carlos Eduardo</b><span>Economia · situação irregular</span></span>
+            <span class="tag tag-bloq">Trancado</span>
+          </button>
+        </div>
+        <button class="reset-link" id="btn-reset-demo">Repor dados de demonstração</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ BLOCKED ============ -->
+  <div id="screen-blocked" class="screen hidden">
+    <div class="blocked-card">
+      <div class="blocked-icon">
+        <i class="fas fa-lock"></i>
+      </div>
+      <h2>Acesso a pagamentos indisponível</h2>
+      <p>A sua situação académica não está registada como <b>Efetivo</b>. Por isso, os serviços de pagamento de emolumentos não estão disponíveis para a sua conta neste momento.</p>
+      <div class="blocked-info" id="blocked-info"></div>
+      <button class="btn-secondary-outline" id="btn-blocked-logout">Voltar ao início de sessão</button>
+    </div>
+  </div>
+
+  <!-- ============ APP ============ -->
+  <div id="screen-app" class="screen hidden">
+    <header id="app-header">
+      <div class="container">
+        <div class="header-row">
+          <div class="who-block">
+            <div class="avatar" id="app-avatar">--</div>
+            <div>
+              <div class="who-name" id="app-nome">—</div>
+              <div class="who-meta"><span id="app-numero">—</span> · <span id="app-curso">—</span> · <span id="app-ano">—</span></div>
+            </div>
+          </div>
+          <div class="header-actions">
+            <span class="badge-proto"><span class="dot"></span>Protótipo</span>
+            <button class="btn-ghost" id="btn-logout">Sair</button>
+          </div>
+        </div>
+        <div class="summary-strip">
+          <div class="summary-card owed">
+            <div class="label">Total em dívida</div>
+            <div class="value" id="sum-devida">0 Kz</div>
+          </div>
+          <div class="summary-card paid">
+            <div class="label">Pago em 2026</div>
+            <div class="value" id="sum-pago">0 Kz</div>
+          </div>
+          <div class="summary-card">
+            <div class="label">Situação</div>
+            <div class="value" id="sum-estatuto" style="font-size:14px;">—</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <nav id="tabs">
+      <div class="container">
+        <div class="tabs-row">
+          <button class="tab-btn active" data-tab="pagamentos">Pagamentos</button>
+          <button class="tab-btn" data-tab="historico">Histórico</button>
+          <button class="tab-btn" data-tab="requisicoes">Requisições</button>
+        </div>
+      </div>
+    </nav>
+
+    <main id="tab-content">
+      <div class="container" id="tab-inner"></div>
+    </main>
+
+    <footer class="app-footer">Protótipo de demonstração — os pagamentos apresentados são simulados para fins de apresentação do conceito.</footer>
+  </div>
+
+  <!-- ============ MODAL ============ -->
+  <div id="modal-overlay" class="hidden">
+    <div class="modal-box" id="modal-box"></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------------- ICONS (Font Awesome) ---------------- */
+  const ICONS = {
+    check: '<i class="fas fa-check-circle"></i>',
+    clock: '<i class="fas fa-clock"></i>',
+    alert: '<i class="fas fa-exclamation-triangle"></i>',
+    lock: '<i class="fas fa-lock"></i>',
+    phone: '<i class="fas fa-mobile-alt"></i>',
+    hash: '<i class="fas fa-hashtag"></i>',
+    wallet: '<i class="fas fa-wallet"></i>',
+    plus: '<i class="fas fa-plus"></i>',
+    close: '<i class="fas fa-times"></i>',
+    receipt: '<i class="fas fa-receipt"></i>'
+  };
+
+  const STATUS_META = {
+    pago:{label:'Pago', cls:'status-pago', icon:'check'},
+    pendente:{label:'Pendente', cls:'status-pendente', icon:'clock'},
+    vencido:{label:'Vencido', cls:'status-vencido', icon:'alert'},
+    bloqueado:{label:'Bloqueado', cls:'status-bloqueado', icon:'lock'}
+  };
+
+  const METHOD_META = {
+    multicaixa:{label:'Multicaixa Express', icon:'phone', desc:'Confirmação no telemóvel'},
+    referencia:{label:'Pagamento por Referência', icon:'hash', desc:'Pague em qualquer ATM ou balcão'},
+    unitel:{label:'Unitel Money', icon:'wallet', desc:'Débito na carteira Unitel Money'}
+  };
+
+  // Categorias com ícones Font Awesome
+  const CATEGORY_NAMES = {
+    propinas: 'Propinas',
+    matricula: 'Matrícula',
+    cartao: 'Cartão de Estudante',
+    monografia: 'Monografia',
+    certificados: 'Certificados',
+    outros: 'Outros'
+  };
+
+  const CATEGORY_ICONS = {
+    propinas: 'fa-graduation-cap',
+    matricula: 'fa-pen-to-square',
+    cartao: 'fa-id-card',
+    monografia: 'fa-file-lines',
+    certificados: 'fa-award',
+    outros: 'fa-ellipsis-h'
+  };
+
+  /* ---------------- helpers ---------------- */
+  function fmtKz(v){ return new Intl.NumberFormat('pt-PT',{maximumFractionDigits:0}).format(v) + ' Kz'; }
+  function fmtDate(iso){ const [y,m,d]=iso.split('-'); return `${d}/${m}/${y}`; }
+  function todayISO(){ return new Date().toISOString().slice(0,10); }
+  function genRef(){ return 'SISA' + Math.floor(100000000 + Math.random()*899999999); }
+  function qs(s,el){ return (el||document).querySelector(s); }
+  function qsa(s,el){ return Array.from((el||document).querySelectorAll(s)); }
+  function esc(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+  function toast(msg){
+    const t = qs('#toast'); t.textContent = msg; t.classList.add('show');
+    setTimeout(()=>t.classList.remove('show'), 2400);
+  }
+
+  /* ---------------- STORAGE wrapper ---------------- */
+  const storage = {
+    get: function(key) {
+      return new Promise((resolve, reject) => {
+        try {
+          const value = localStorage.getItem(key);
+          if (value === null) reject(new Error('Not found'));
+          else resolve({ value: value });
+        } catch(e) { reject(e); }
+      });
+    },
+    set: function(key, value) {
+      return new Promise((resolve) => {
+        try { localStorage.setItem(key, value); resolve(); }
+        catch(e) { resolve(); }
+      });
+    },
+    delete: function(key) {
+      return new Promise((resolve) => {
+        try { localStorage.removeItem(key); resolve(); }
+        catch(e) { resolve(); }
+      });
+    }
+  };
+
+  /* ---------------- seed data ---------------- */
+  const SEED_KEY = 'sisa:seed:v1';
+  const STUDENT_KEYS = ['20221034','20191078','20201002'];
+
+  function seedData(){
+    return {
+      "20221034": {
+        perfil:{ numero:'20221034', senha:'demo123', nome:'João Manuel Kiala', curso:'Engenharia Informática', anoAtual:4, duracaoAnos:5, finalista:false, estatuto:'Efetivo' },
+        emolumentos:[
+          {id:'p1', categoria:'propinas', titulo:'Propina — Janeiro 2026', descricao:'Mensalidade referente a Janeiro de 2026.', valor:45000, prazo:'2026-01-31', estado:'pago', dataPagamento:'2026-01-28', metodoPagamento:'referencia', referencia:'SISA111223344'},
+          {id:'p2', categoria:'propinas', titulo:'Propina — Fevereiro 2026', descricao:'Mensalidade referente a Fevereiro de 2026.', valor:45000, prazo:'2026-02-28', estado:'pago', dataPagamento:'2026-02-25', metodoPagamento:'multicaixa', referencia:'SISA222334455'},
+          {id:'p3', categoria:'propinas', titulo:'Propina — Março 2026', descricao:'Mensalidade referente a Março de 2026.', valor:45000, prazo:'2026-03-31', estado:'pago', dataPagamento:'2026-03-30', metodoPagamento:'unitel', referencia:'SISA333445566'},
+          {id:'p4', categoria:'propinas', titulo:'Propina — Abril 2026', descricao:'Mensalidade referente a Abril de 2026.', valor:45000, prazo:'2026-04-30', estado:'pago', dataPagamento:'2026-04-28', metodoPagamento:'referencia', referencia:'SISA444556677'},
+          {id:'p5', categoria:'propinas', titulo:'Propina — Maio 2026', descricao:'Mensalidade referente a Maio de 2026.', valor:45000, prazo:'2026-05-31', estado:'pago', dataPagamento:'2026-05-29', metodoPagamento:'multicaixa', referencia:'SISA555667788'},
+          {id:'p6', categoria:'propinas', titulo:'Propina — Junho 2026', descricao:'Mensalidade referente a Junho de 2026.', valor:45000, prazo:'2026-06-30', estado:'vencido'},
+          {id:'p7', categoria:'propinas', titulo:'Propina — Julho 2026', descricao:'Mensalidade referente a Julho de 2026.', valor:45000, prazo:'2026-07-31', estado:'pendente'},
+          {id:'p8', categoria:'propinas', titulo:'Propina — Agosto 2026', descricao:'Mensalidade referente a Agosto de 2026.', valor:45000, prazo:'2026-08-31', estado:'pendente'},
+          {id:'p9', categoria:'propinas', titulo:'Propina — Setembro 2026', descricao:'Mensalidade referente a Setembro de 2026.', valor:45000, prazo:'2026-09-30', estado:'pendente'},
+          {id:'p10', categoria:'propinas', titulo:'Propina — Outubro 2026', descricao:'Mensalidade referente a Outubro de 2026.', valor:45000, prazo:'2026-10-31', estado:'pendente'},
+          {id:'p11', categoria:'propinas', titulo:'Propina — Novembro 2026', descricao:'Mensalidade referente a Novembro de 2026.', valor:45000, prazo:'2026-11-30', estado:'pendente'},
+          {id:'p12', categoria:'propinas', titulo:'Propina — Dezembro 2026', descricao:'Mensalidade referente a Dezembro de 2026.', valor:45000, prazo:'2026-12-31', estado:'pendente'},
+          {id:'m1', categoria:'matricula', titulo:'Matrícula 2025/2026 — 1º Semestre', descricao:'Renovação de matrícula - 1º semestre letivo.', valor:60000, prazo:'2025-09-15', estado:'pago', dataPagamento:'2025-09-10', metodoPagamento:'referencia', referencia:'SISA667788990'},
+          {id:'m2', categoria:'matricula', titulo:'Matrícula 2025/2026 — 2º Semestre', descricao:'Renovação de matrícula - 2º semestre letivo.', valor:60000, prazo:'2026-02-15', estado:'pago', dataPagamento:'2026-02-12', metodoPagamento:'multicaixa', referencia:'SISA778899001'},
+          {id:'m3', categoria:'matricula', titulo:'Matrícula 2026/2027 — 1º Semestre', descricao:'Renovação de matrícula para o próximo ano letivo - 1º semestre.', valor:65000, prazo:'2026-09-15', estado:'pendente'},
+          {id:'c1', categoria:'cartao', titulo:'Cartão de Estudante 2025/2026', descricao:'Renovação anual do cartão de estudante.', valor:5000, prazo:'2025-10-15', estado:'pago', dataPagamento:'2025-10-10', metodoPagamento:'referencia', referencia:'SISA889900112'},
+          {id:'c2', categoria:'cartao', titulo:'Cartão de Estudante 2026/2027', descricao:'Renovação anual do cartão de estudante.', valor:5500, prazo:'2026-10-15', estado:'pendente'},
+          {id:'mo1', categoria:'monografia', titulo:'Monografia — Inscrição', descricao:'Inscrição para defesa de monografia.', valor:35000, prazo:'2026-08-15', estado:'pendente'},
+          {id:'mo2', categoria:'monografia', titulo:'Monografia — Defesa Final', descricao:'Taxa de defesa final da monografia.', valor:25000, prazo:'2026-09-30', estado:'bloqueado'},
+          {id:'ce1', categoria:'certificados', titulo:'Certificado de Habilitações — 3º ano', descricao:'Emissão de certificado do 3º ano concluído.', valor:12000, prazo:'2026-02-10', estado:'pago', dataPagamento:'2026-02-08', metodoPagamento:'multicaixa', referencia:'SISA990011223'},
+          {id:'ce2', categoria:'certificados', titulo:'Certificado de Proficiência', descricao:'Certificado de proficiência em Inglês.', valor:8000, prazo:'2026-07-20', estado:'pendente'},
+          {id:'o1', categoria:'outros', titulo:'Taxa de Recurso — Algoritmos', descricao:'Exame de recurso de Algoritmos e Estruturas de Dados.', valor:8000, prazo:'2026-07-30', estado:'pendente'}
+        ],
+        historico:[
+          {id:'h1', titulo:'Cartão de Estudante 2025/2026', valor:5000, data:'2025-10-10', metodo:'referencia', referencia:'SISA889900112'},
+          {id:'h2', titulo:'Matrícula 2025/2026 — 1º Semestre', valor:60000, data:'2025-09-10', metodo:'referencia', referencia:'SISA667788990'},
+          {id:'h3', titulo:'Matrícula 2025/2026 — 2º Semestre', valor:60000, data:'2026-02-12', metodo:'multicaixa', referencia:'SISA778899001'},
+          {id:'h4', titulo:'Certificado de Habilitações — 3º ano', valor:12000, data:'2026-02-08', metodo:'multicaixa', referencia:'SISA990011223'},
+          {id:'h5', titulo:'Propina — Janeiro 2026', valor:45000, data:'2026-01-28', metodo:'referencia', referencia:'SISA111223344'},
+          {id:'h6', titulo:'Propina — Fevereiro 2026', valor:45000, data:'2026-02-25', metodo:'multicaixa', referencia:'SISA222334455'},
+          {id:'h7', titulo:'Propina — Março 2026', valor:45000, data:'2026-03-30', metodo:'unitel', referencia:'SISA333445566'},
+          {id:'h8', titulo:'Propina — Abril 2026', valor:45000, data:'2026-04-28', metodo:'referencia', referencia:'SISA444556677'},
+          {id:'h9', titulo:'Propina — Maio 2026', valor:45000, data:'2026-05-29', metodo:'multicaixa', referencia:'SISA555667788'}
+        ],
+        requisicoes:[
+          {id:'r1', tipo:'declaracao', titulo:'Declaração de Matrícula', detalhe:'Para efeitos de comprovação junto à entidade patronal.', estado:'em_analise', dataCriacao:'2026-07-10', pago:false}
+        ]
+      },
+      "20191078": {
+        perfil:{ numero:'20191078', senha:'demo123', nome:'Beatriz dos Santos Neto', curso:'Direito', anoAtual:5, duracaoAnos:5, finalista:true, estatuto:'Efetivo' },
+        emolumentos:[
+          {id:'p1', categoria:'propinas', titulo:'Propina — Junho 2026', descricao:'Mensalidade referente a Junho de 2026.', valor:45000, prazo:'2026-06-30', estado:'pago', dataPagamento:'2026-06-28', metodoPagamento:'unitel', referencia:'SISA112233445'},
+          {id:'p2', categoria:'propinas', titulo:'Propina — Julho 2026', descricao:'Mensalidade referente a Julho de 2026.', valor:45000, prazo:'2026-07-31', estado:'pago', dataPagamento:'2026-07-05', metodoPagamento:'unitel', referencia:'SISA223344556'},
+          {id:'p3', categoria:'propinas', titulo:'Propina — Agosto 2026', descricao:'Mensalidade referente a Agosto de 2026.', valor:45000, prazo:'2026-08-31', estado:'pendente'},
+          {id:'m1', categoria:'matricula', titulo:'Matrícula 2025/2026 — 1º Semestre', descricao:'Renovação de matrícula - 1º semestre.', valor:60000, prazo:'2025-09-15', estado:'pago', dataPagamento:'2025-09-10', metodoPagamento:'multicaixa', referencia:'SISA334455667'},
+          {id:'m2', categoria:'matricula', titulo:'Matrícula 2025/2026 — 2º Semestre', descricao:'Renovação de matrícula - 2º semestre.', valor:60000, prazo:'2026-02-15', estado:'pago', dataPagamento:'2026-02-10', metodoPagamento:'referencia', referencia:'SISA445566778'},
+          {id:'c1', categoria:'cartao', titulo:'Cartão de Estudante 2025/2026', descricao:'Renovação anual do cartão de estudante.', valor:5000, prazo:'2025-10-15', estado:'pago', dataPagamento:'2025-10-12', metodoPagamento:'referencia', referencia:'SISA556677889'},
+          {id:'c2', categoria:'cartao', titulo:'Cartão de Estudante 2026/2027', descricao:'Renovação anual do cartão de estudante.', valor:5500, prazo:'2026-10-15', estado:'pendente'},
+          {id:'mo1', categoria:'monografia', titulo:'Monografia — Inscrição', descricao:'Inscrição para defesa de monografia.', valor:35000, prazo:'2026-08-15', estado:'pendente'},
+          {id:'mo2', categoria:'monografia', titulo:'Monografia — Defesa Final', descricao:'Taxa de defesa final da monografia.', valor:25000, prazo:'2026-09-30', estado:'pendente'},
+          {id:'ce1', categoria:'certificados', titulo:'Certidão de Conclusão Provisória', descricao:'Emissão de certidão de conclusão de curso.', valor:12000, prazo:'2026-08-20', estado:'pendente'}
+        ],
+        historico:[
+          {id:'h1', titulo:'Propina — Julho 2026', valor:45000, data:'2026-07-05', metodo:'unitel', referencia:'SISA223344556'},
+          {id:'h2', titulo:'Propina — Junho 2026', valor:45000, data:'2026-06-28', metodo:'unitel', referencia:'SISA112233445'},
+          {id:'h3', titulo:'Matrícula 2025/2026 — 2º Semestre', valor:60000, data:'2026-02-10', metodo:'referencia', referencia:'SISA445566778'},
+          {id:'h4', titulo:'Matrícula 2025/2026 — 1º Semestre', valor:60000, data:'2025-09-10', metodo:'multicaixa', referencia:'SISA334455667'},
+          {id:'h5', titulo:'Cartão de Estudante 2025/2026', valor:5000, data:'2025-10-12', metodo:'referencia', referencia:'SISA556677889'}
+        ],
+        requisicoes:[
+          {id:'r1', tipo:'cartao_novo', titulo:'Pedido de Novo Cartão', detalhe:'Motivo: dano no cartão atual.', estado:'pronto', dataCriacao:'2026-07-01', pago:true, valor:5500, dataPagamento:'2026-07-02', metodoPagamento:'multicaixa', referencia:'SISA667788990'}
+        ]
+      },
+      "20201002": {
+        perfil:{ numero:'20201002', senha:'demo123', nome:'Carlos Eduardo Paulo', curso:'Economia', anoAtual:3, duracaoAnos:4, finalista:false, estatuto:'Trancado' },
+        emolumentos:[], historico:[], requisicoes:[]
+      }
+    };
+  }
+
+  async function ensureSeed(){
+    try{ await storage.get(SEED_KEY); }
+    catch(e){
+      const data = seedData();
+      for(const numero of STUDENT_KEYS){
+        await storage.set('aluno:'+numero, JSON.stringify(data[numero]));
+      }
+      await storage.set(SEED_KEY, '1');
+    }
+  }
+
+  async function resetDemo(){
+    for(const numero of STUDENT_KEYS){
+      try{ await storage.delete('aluno:'+numero); }catch(e){}
+    }
+    try{ await storage.delete(SEED_KEY); }catch(e){}
+    await ensureSeed();
+    toast('Dados de demonstração repostos.');
+  }
+
+  /* ---------------- state ---------------- */
+  let currentNumero = null;
+  let currentData = null;
+  let activeTab = 'pagamentos';
+  let selectedCategory = null;
+  let modalState = null;
+
+  async function saveCurrent(){
+    await storage.set('aluno:'+currentNumero, JSON.stringify(currentData));
+  }
+
+  /* ---------------- LOGIN ---------------- */
+  async function tryLogin(numero, senha){
+    const errBox = qs('#login-error');
+    errBox.classList.remove('show');
+    if(!numero){ errBox.textContent = 'Introduza o seu número de estudante.'; errBox.classList.add('show'); return; }
+    let rec;
+    try{
+      const res = await storage.get('aluno:'+numero);
+      rec = JSON.parse(res.value);
+    }catch(e){
+      errBox.textContent = 'Número de estudante não encontrado. Verifique e tente novamente.';
+      errBox.classList.add('show');
+      return;
+    }
+    if(rec.perfil.senha !== senha){
+      errBox.textContent = 'Senha incorreta. Tente novamente.';
+      errBox.classList.add('show');
+      return;
+    }
+    currentNumero = numero;
+    currentData = rec;
+    activeTab = 'pagamentos';
+    selectedCategory = null;
+    if(rec.perfil.estatuto !== 'Efetivo'){
+      showBlocked();
+    } else {
+      showApp();
+    }
+  }
+
+  function showBlocked(){
+    qs('#screen-login').classList.add('hidden');
+    qs('#screen-app').classList.add('hidden');
+    qs('#screen-blocked').classList.remove('hidden');
+    qs('#blocked-info').innerHTML =
+      `<b>${esc(currentData.perfil.nome)}</b> · Nº ${esc(currentData.perfil.numero)}<br>`+
+      `Curso: ${esc(currentData.perfil.curso)}<br>`+
+      `Situação atual: <b>${esc(currentData.perfil.estatuto)}</b><br><br>`+
+      `Dirija-se à Secretaria Académica para regularizar a sua situação e reativar o acesso aos pagamentos.`;
+  }
+
+  function showApp(){
+    qs('#screen-login').classList.add('hidden');
+    qs('#screen-blocked').classList.add('hidden');
+    qs('#screen-app').classList.remove('hidden');
+    renderHeader();
+    renderTabs();
+  }
+
+  function logout(){
+    currentNumero = null; currentData = null;
+    qs('#screen-app').classList.add('hidden');
+    qs('#screen-blocked').classList.add('hidden');
+    qs('#screen-login').classList.remove('hidden');
+    qs('#in-numero').value=''; qs('#in-senha').value='';
+    qs('#login-error').classList.remove('show');
+  }
+
+  /* ---------------- HEADER / SUMMARY ---------------- */
+  function renderHeader(){
+    const p = currentData.perfil;
+    const initials = p.nome.split(' ').filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+    qs('#app-avatar').textContent = initials;
+    qs('#app-nome').textContent = p.nome;
+    qs('#app-numero').textContent = 'Nº '+p.numero;
+    qs('#app-curso').textContent = p.curso;
+    qs('#app-ano').textContent = p.anoAtual+'º ano de '+p.duracaoAnos + (p.finalista? ' · Finalista':'');
+
+    const devida = currentData.emolumentos.filter(e=>e.estado==='pendente'||e.estado==='vencido').reduce((s,e)=>s+e.valor,0);
+    const pago = currentData.emolumentos.filter(e=>e.estado==='pago' && e.dataPagamento && e.dataPagamento.slice(0,4)==='2026').reduce((s,e)=>s+e.valor,0);
+    qs('#sum-devida').textContent = fmtKz(devida);
+    qs('#sum-pago').textContent = fmtKz(pago);
+    qs('#sum-estatuto').textContent = p.estatuto;
+  }
+
+  /* ---------------- TABS ---------------- */
+  function renderTabs(){
+    qsa('.tab-btn').forEach(b=> b.classList.toggle('active', b.dataset.tab===activeTab));
+    const inner = qs('#tab-inner');
+    if(activeTab==='pagamentos') inner.innerHTML = renderPagamentosHTML();
+    else if(activeTab==='historico') inner.innerHTML = renderHistoricoHTML();
+    else inner.innerHTML = renderRequisicoesHTML();
+    bindEvents();
+  }
+
+  function getCategoryStatus(items){
+    if(!items || items.length===0) return { label:'Sem itens', badge:null };
+    const allPaid = items.every(e=>e.estado==='pago');
+    const anyVencido = items.some(e=>e.estado==='vencido');
+    const anyPendente = items.some(e=>e.estado==='pendente');
+    if(allPaid) return { label:'Todos pagos', badge:'pago' };
+    if(anyVencido) return { label:'Com vencidos', badge:'vencido' };
+    if(anyPendente) return { label:'Pendentes', badge:'pendente' };
+    return { label:'Misto', badge:'parcial' };
+  }
+
+  function renderPagamentosHTML(){
+    const categories = {};
+    if(currentData && currentData.emolumentos){
+      currentData.emolumentos.forEach(e => {
+        if(!categories[e.categoria]) categories[e.categoria] = [];
+        categories[e.categoria].push(e);
+      });
+    }
+
+    let menuHTML = `<div class="menu-categories">`;
+    const categoryKeys = Object.keys(categories);
+    if(categoryKeys.length === 0){
+      menuHTML += `<div class="empty-state" style="grid-column:1/-1;">Sem categorias disponíveis.</div>`;
+    } else {
+      for(const cat of categoryKeys){
+        const items = categories[cat];
+        const status = getCategoryStatus(items);
+        const catName = CATEGORY_NAMES[cat] || cat || 'Sem categoria';
+        const catIcon = CATEGORY_ICONS[cat] || 'fa-folder';
+        menuHTML += `
+          <div class="menu-category ${selectedCategory===cat?'active':''}" data-category="${cat}">
+            <i class="fas ${catIcon} cat-icon"></i>
+            <div class="cat-title">${catName}</div>
+            <div class="cat-status">${items.length} item${items.length>1?'s':''}</div>
+            ${status.badge ? `<span class="cat-badge ${status.badge}">${status.label}</span>` : ''}
+          </div>
+        `;
+      }
+    }
+    menuHTML += `</div>`;
+
+    let itemsHTML = '';
+    if(selectedCategory && categories[selectedCategory]){
+      const items = categories[selectedCategory];
+      const catName = CATEGORY_NAMES[selectedCategory] || selectedCategory || 'Sem categoria';
+      itemsHTML = `<h3 class="section-title"><i class="fas ${CATEGORY_ICONS[selectedCategory] || 'fa-folder'}"></i> ${catName}</h3>`;
+      itemsHTML += `<div class="items-grid">`;
+      items.forEach(e => {
+        const meta = STATUS_META[e.estado] || STATUS_META.pendente;
+        let actionHTML = '';
+        if(e.estado==='pago'){
+          actionHTML = `<button class="btn-view" data-view-receipt="${e.id}"><i class="fas fa-receipt"></i> Ver comprovativo</button>`;
+        } else if(e.estado==='bloqueado'){
+          actionHTML = `<div class="lock-note"><i class="fas fa-lock"></i><span>Disponível apenas para estudantes finalistas</span></div>`;
+        } else {
+          actionHTML = `<button class="btn-pagar" data-pay="${e.id}"><i class="fas fa-credit-card"></i> Pagar agora</button>`;
+        }
+        itemsHTML += `
+          <div class="item-card">
+            <div class="item-top">
+              <h3 class="item-title">${esc(e.titulo)}</h3>
+              <p class="item-desc">${esc(e.descricao)}</p>
+            </div>
+            <div class="item-divider"></div>
+            <div class="item-bottom">
+              <div class="item-row">
+                <span class="valor">${fmtKz(e.valor)}</span>
+                <span class="status-pill ${meta.cls}">${ICONS[meta.icon]} ${meta.label}</span>
+              </div>
+              ${e.prazo && e.estado!=='pago' ? `<div class="item-meta"><i class="far fa-calendar-alt"></i> Prazo: ${fmtDate(e.prazo)}</div>` : ''}
+              ${e.estado==='pago' && e.metodoPagamento ? `<div class="item-meta"><i class="fas fa-check-circle"></i> Pago em ${fmtDate(e.dataPagamento)} · ${METHOD_META[e.metodoPagamento]?.label || e.metodoPagamento}</div>` : ''}
+              ${actionHTML}
+            </div>
+          </div>`;
+      });
+      itemsHTML += `</div>`;
+    } else if(selectedCategory){
+      itemsHTML = `<div class="empty-state"><i class="fas fa-inbox"></i> Nenhum item nesta categoria.</div>`;
+    } else {
+      itemsHTML = `<p class="section-subtitle"><i class="fas fa-hand-pointer"></i> Selecione uma categoria para visualizar os detalhes.</p>`;
+    }
+
+    return menuHTML + itemsHTML;
+  }
+
+  function renderHistoricoHTML(){
+    if(!currentData || !currentData.historico || currentData.historico.length===0){
+      return `<h2 class="section-title"><i class="fas fa-history"></i> Histórico de pagamentos</h2><div class="empty-state"><i class="fas fa-inbox"></i> Ainda não há pagamentos registados.</div>`;
+    }
+    const items = [...currentData.historico].sort((a,b)=> b.data.localeCompare(a.data)).map(h=>`
+      <div class="hist-item">
+        <div class="hist-left">
+          <div class="hist-icon"><i class="fas fa-check-circle"></i></div>
+          <div>
+            <div class="hist-title">${esc(h.titulo)}</div>
+            <div class="hist-sub"><i class="far fa-calendar-alt"></i> ${fmtDate(h.data)} · ${METHOD_META[h.metodo]?.label || h.metodo}</div>
+          </div>
+        </div>
+        <div class="hist-right">
+          <div class="hist-valor">${fmtKz(h.valor)}</div>
+          <div class="hist-ref"><i class="fas fa-hashtag"></i> ${h.referencia}</div>
+        </div>
+      </div>`).join('');
+    return `<h2 class="section-title"><i class="fas fa-history"></i> Histórico de pagamentos</h2><div class="hist-list">${items}</div>`;
+  }
+
+  function renderRequisicoesHTML(){
+    const estadoLabel = {pendente:'Pendente', em_analise:'Em análise', pronto:'Pronto para levantamento'};
+    let list = '';
+    if(!currentData || !currentData.requisicoes || currentData.requisicoes.length===0){
+      list = `<div class="empty-state" style="margin-bottom:22px;"><i class="fas fa-inbox"></i> Ainda não fez nenhuma requisição.</div>`;
+    } else {
+      list = `<div class="req-list">` + [...currentData.requisicoes].sort((a,b)=>b.dataCriacao.localeCompare(a.dataCriacao)).map(r=>{
+        let statusClass = 'status-pendente';
+        let statusIcon = 'clock';
+        let statusText = estadoLabel[r.estado] || r.estado;
+        if(r.estado==='pronto'){ statusClass = 'status-pago'; statusIcon = 'check'; }
+        else if(r.estado==='em_analise'){ statusClass = 'status-pendente'; statusIcon = 'clock'; }
+        
+        return `
+        <div class="req-item">
+          <div>
+            <div class="req-title">${esc(r.titulo)}</div>
+            <div class="req-sub"><i class="far fa-calendar-alt"></i> ${esc(r.detalhe)} · Pedido em ${fmtDate(r.dataCriacao)}</div>
+          </div>
+          <div class="req-actions">
+            <span class="status-pill ${statusClass}">${ICONS[statusIcon]} ${statusText}</span>
+            ${!r.pago && r.estado !== 'pendente' ? `<button class="btn-small-pay" data-pay-req="${r.id}"><i class="fas fa-credit-card"></i> Pagar</button>` : ''}
+            ${r.pago ? `<span class="status-pill status-pago">${ICONS.check} Pago</span>` : ''}
+          </div>
+        </div>`;
+      }).join('') + `</div>`;
+    }
+    return `<h2 class="section-title"><i class="fas fa-file-signature"></i> Requisições</h2>${list}
+      <button class="btn-new-req" id="btn-nova-req">${ICONS.plus} Nova requisição</button>`;
+  }
+
+  function bindEvents(){
+    qsa('.menu-category').forEach(el => {
+      el.addEventListener('click', () => {
+        selectedCategory = el.dataset.category;
+        renderTabs();
+      });
+    });
+
+    qsa('[data-pay]').forEach(b=> b.addEventListener('click', ()=> openPaymentModal(b.dataset.pay)));
+    qsa('[data-pay-req]').forEach(b=> b.addEventListener('click', ()=> openReqPaymentModal(b.dataset.payReq)));
+    qsa('[data-view-receipt]').forEach(b=> b.addEventListener('click', ()=> viewExistingReceipt(b.dataset.viewReceipt)));
+
+    const novaReq = qs('#btn-nova-req');
+    if(novaReq) novaReq.addEventListener('click', openRequisicaoModal);
+  }
+
+  /* ---------------- MODAL: PAGAMENTO ---------------- */
+  function openPaymentModal(itemId){
+    const item = currentData.emolumentos.find(e=>e.id===itemId);
+    if(!item) return;
+    modalState = {mode:'pagamento', item, step:'metodo', method:null};
+    renderModal();
+    qs('#modal-overlay').classList.remove('hidden');
+  }
+
+  function openReqPaymentModal(reqId){
+    const req = currentData.requisicoes.find(r=>r.id===reqId);
+    if(!req) return;
+    const tempItem = {
+      id: 'req_' + reqId,
+      titulo: req.titulo,
+      descricao: req.detalhe,
+      valor: req.valor || 5000,
+      estado: 'pendente'
+    };
+    modalState = {mode:'pagamento', item:tempItem, reqId:reqId, step:'metodo', method:null};
+    renderModal();
+    qs('#modal-overlay').classList.remove('hidden');
+  }
+
+  function viewExistingReceipt(itemId){
+    const item = currentData.emolumentos.find(e=>e.id===itemId);
+    if(!item) return;
+    modalState = {mode:'pagamento', item, step:'recibo', method:item.metodoPagamento};
+    renderModal();
+    qs('#modal-overlay').classList.remove('hidden');
+  }
+
+  function closeModal(){
+    qs('#modal-overlay').classList.add('hidden');
+    modalState = null;
+  }
+
+  function renderModal(){
+    const box = qs('#modal-box');
+    if(!modalState) return;
+    
+    if(modalState.mode==='pagamento'){
+      const item = modalState.item;
+      if(modalState.step==='metodo'){
+        box.innerHTML = `
+          <div class="modal-head"><h3><i class="fas fa-credit-card"></i> Escolha o método de pagamento</h3><button class="btn-close" id="m-close">${ICONS.close}</button></div>
+          <div class="modal-body">
+            <div class="pay-summary">
+              <div class="row"><span>${esc(item.titulo)}</span><b>${fmtKz(item.valor)}</b></div>
+            </div>
+            ${Object.entries(METHOD_META).map(([key,m])=>`
+              <button class="method-option" data-method="${key}">
+                <span class="m-icon">${ICONS[m.icon]}</span>
+                <span><span class="m-name">${m.label}</span><br><span class="m-desc">${m.desc}</span></span>
+              </button>`).join('')}
+          </div>`;
+        qs('#m-close').addEventListener('click', closeModal);
+        qsa('.method-option').forEach(b=> b.addEventListener('click', ()=>{ modalState.method=b.dataset.method; modalState.step='detalhes'; renderModal(); }));
+      }
+      else if(modalState.step==='detalhes'){
+        const m = METHOD_META[modalState.method];
+        let fieldsHTML = '';
+        if(modalState.method==='multicaixa' || modalState.method==='unitel'){
+          fieldsHTML = `
+            <div class="field">
+              <label><i class="fas fa-phone"></i> Número de telemóvel (${modalState.method==='multicaixa'?'Multicaixa Express':'Unitel Money'})</label>
+              <input type="tel" id="m-phone" placeholder="9XX XXX XXX" inputmode="numeric">
+              <div class="field-hint"><i class="fas fa-info-circle"></i> ${modalState.method==='multicaixa' ? 'Vai receber um pedido de confirmação na app Multicaixa Express.' : 'Vai confirmar o débito com o seu PIN da Unitel Money.'}</div>
+            </div>`;
+        } else {
+          const entidade = '00611';
+          const ref = genRef().slice(4,13);
+          fieldsHTML = `
+            <div class="ref-box">
+              <div class="ref-row"><span class="ref-label">Entidade</span><span class="ref-value">${entidade}</span></div>
+              <div class="ref-row"><span class="ref-label">Referência</span><span class="ref-value">${ref}</span></div>
+              <div class="ref-row"><span class="ref-label">Valor</span><span class="ref-value">${fmtKz(item.valor)}</span></div>
+              <button class="btn-copy" id="m-copy"><i class="fas fa-copy"></i> Copiar dados de pagamento</button>
+            </div>
+            <p class="field-hint"><i class="fas fa-info-circle"></i> Válida por 48 horas. Pague em qualquer ATM, balcão ou app de homebanking.</p>
+            <input type="hidden" id="m-ref-generated" value="${ref}">
+          `;
+        }
+        box.innerHTML = `
+          <div class="modal-head"><h3>${m.label}</h3><button class="btn-close" id="m-close">${ICONS.close}</button></div>
+          <div class="modal-body">
+            <div class="pay-summary"><div class="row"><span>${esc(item.titulo)}</span><b>${fmtKz(item.valor)}</b></div></div>
+            ${fieldsHTML}
+            <button class="btn-primary" id="m-confirm" style="margin-top:14px;">${modalState.method==='referencia' ? '<i class="fas fa-check"></i> Já efetuei o pagamento' : '<i class="fas fa-credit-card"></i> Confirmar pagamento'}</button>
+          </div>`;
+        qs('#m-close').addEventListener('click', closeModal);
+        const copyBtn = qs('#m-copy');
+        if(copyBtn) copyBtn.addEventListener('click', ()=> toast('Dados copiados (simulado).'));
+        qs('#m-confirm').addEventListener('click', ()=>{
+          if((modalState.method==='multicaixa' || modalState.method==='unitel')){
+            const phone = qs('#m-phone').value.trim();
+            if(phone.length < 9){ toast('Introduza um número de telemóvel válido.'); return; }
+          }
+          modalState.step='processando';
+          renderModal();
+          setTimeout(()=> finalizePayment(), 1500);
+        });
+      }
+      else if(modalState.step==='processando'){
+        const msg = modalState.method==='referencia' ? 'A confirmar o pagamento junto do banco...' : (modalState.method==='multicaixa' ? 'A aguardar confirmação no seu telemóvel...' : 'A confirmar débito na Unitel Money...');
+        box.innerHTML = `
+          <div class="modal-head"><h3>${METHOD_META[modalState.method].label}</h3></div>
+          <div class="modal-body"><div class="loading-row"><span class="spinner"></span> ${msg}</div></div>`;
+      }
+      else if(modalState.step==='recibo'){
+        const item2 = modalState.item;
+        const methodLabel = item2.metodoPagamento ? (METHOD_META[item2.metodoPagamento]?.label || item2.metodoPagamento) : '';
+        box.innerHTML = `
+          <div class="modal-head"><h3><i class="fas fa-receipt"></i> Comprovativo</h3><button class="btn-close" id="m-close">${ICONS.close}</button></div>
+          <div class="modal-body">
+            <div class="receipt receipt-print">
+              <div class="receipt-head">
+                <div class="check-circle">${ICONS.check}</div>
+                <div style="font-weight:700;">Pagamento confirmado</div>
+              </div>
+              <div class="receipt-body">
+                <div class="receipt-row"><span class="k"><i class="fas fa-user"></i> Estudante</span><span class="v">${esc(currentData.perfil.nome)}</span></div>
+                <div class="receipt-row"><span class="k"><i class="fas fa-id-card"></i> Nº de estudante</span><span class="v">${currentData.perfil.numero}</span></div>
+                <div class="receipt-row"><span class="k"><i class="fas fa-file-invoice"></i> Emolumento</span><span class="v">${esc(item2.titulo)}</span></div>
+                <div class="receipt-row"><span class="k"><i class="fas fa-money-bill-wave"></i> Valor</span><span class="v">${fmtKz(item2.valor)}</span></div>
+                <div class="receipt-row"><span class="k"><i class="fas fa-credit-card"></i> Método</span><span class="v">${methodLabel}</span></div>
+                <div class="receipt-row"><span class="k"><i class="far fa-calendar-alt"></i> Data</span><span class="v">${fmtDate(item2.dataPagamento)}</span></div>
+                <div class="receipt-row"><span class="k"><i class="fas fa-hashtag"></i> Referência</span><span class="v">${item2.referencia}</span></div>
+              </div>
+            </div>
+            <button class="btn-primary" id="m-print" style="margin-top:16px;"><i class="fas fa-print"></i> Imprimir / Descarregar</button>
+          </div>`;
+        qs('#m-close').addEventListener('click', ()=>{ closeModal(); renderTabs(); renderHeader(); });
+        qs('#m-print').addEventListener('click', ()=> window.print());
+      }
+    } else {
+      renderRequisicaoModal(box);
+    }
+  }
+
+  async function finalizePayment(){
+    const item = modalState.item;
+    const method = modalState.method;
+    const ref = method==='referencia' ? qs('#m-ref-generated') : null;
+    const refValue = ref ? ref.value : genRef();
+    const now = todayISO();
+
+    if(modalState.reqId){
+      const req = currentData.requisicoes.find(r=>r.id===modalState.reqId);
+      if(req){
+        req.pago = true;
+        req.valor = item.valor;
+        req.dataPagamento = now;
+        req.metodoPagamento = method;
+        req.referencia = refValue;
+        req.estado = 'pronto';
+        await saveCurrent();
+        modalState.step='recibo';
+        renderModal();
+        return;
+      }
+    }
+
+    const target = currentData.emolumentos.find(e=>e.id===item.id);
+    if(target){
+      target.estado = 'pago';
+      target.dataPagamento = now;
+      target.metodoPagamento = method;
+      target.referencia = refValue;
+      currentData.historico.push({
+        id:'h'+Date.now(),
+        titulo:target.titulo,
+        valor:target.valor,
+        data:now,
+        metodo:method,
+        referencia:refValue
+      });
+      await saveCurrent();
+    }
+    modalState.step='recibo';
+    renderModal();
+  }
+
+  /* ---------------- MODAL: REQUISIÇÕES ---------------- */
+  function openRequisicaoModal(){
+    modalState = {mode:'requisicao', tipo:'declaracao', step:'form'};
+    renderModal();
+    qs('#modal-overlay').classList.remove('hidden');
+  }
+
+  function renderRequisicaoModal(box){
+    if(modalState.step==='form'){
+      box.innerHTML = `
+        <div class="modal-head"><h3><i class="fas fa-file-signature"></i> Nova requisição</h3><button class="btn-close" id="m-close">${ICONS.close}</button></div>
+        <div class="modal-body">
+          <div class="field">
+            <label>Tipo de requisição</label>
+            <select class="form-select" id="req-tipo">
+              <option value="declaracao">Declaração</option>
+              <option value="cartao_novo">Pedido de novo cartão de estudante</option>
+            </select>
+          </div>
+          <div id="req-fields"></div>
+          <div class="field" style="margin-top:12px;">
+            <label><input type="checkbox" id="req-pay-now"> Pagar agora (${fmtKz(5000)})</label>
+            <div class="field-hint"><i class="fas fa-info-circle"></i> O pagamento é opcional no momento da requisição.</div>
+          </div>
+          <button class="btn-primary" id="m-req-confirm" style="margin-top:6px;"><i class="fas fa-paper-plane"></i> Enviar pedido</button>
+        </div>`;
+      qs('#m-close').addEventListener('click', closeModal);
+      const fieldsBox = qs('#req-fields');
+      function renderFields(){
+        const tipo = qs('#req-tipo').value;
+        if(tipo==='declaracao'){
+          fieldsBox.innerHTML = `
+            <div class="field">
+              <label>Finalidade da declaração</label>
+              <select class="form-select" id="req-sub">
+                <option value="Declaração de Matrícula">Declaração de Matrícula</option>
+                <option value="Declaração de Frequência">Declaração de Frequência</option>
+                <option value="Declaração de Notas">Declaração de Notas</option>
+              </select>
+            </div>`;
+        } else {
+          fieldsBox.innerHTML = `
+            <div class="field">
+              <label>Motivo do pedido</label>
+              <select class="form-select" id="req-sub">
+                <option value="Perda do cartão">Perda do cartão</option>
+                <option value="Dano no cartão">Dano no cartão</option>
+                <option value="Atualização de dados">Atualização de dados</option>
+              </select>
+            </div>`;
+        }
+      }
+      qs('#req-tipo').addEventListener('change', renderFields);
+      renderFields();
+      qs('#m-req-confirm').addEventListener('click', async ()=>{
+        const tipo = qs('#req-tipo').value;
+        const sub = qs('#req-sub').value;
+        const payNow = qs('#req-pay-now').checked;
+        const novo = {
+          id:'r'+Date.now(),
+          tipo:tipo,
+          titulo: tipo==='declaracao' ? sub : 'Pedido de Novo Cartão',
+          detalhe: tipo==='declaracao' ? 'Requisição de declaração pelo estudante.' : `Motivo: ${sub}.`,
+          estado: payNow ? 'pronto' : 'pendente',
+          dataCriacao: todayISO(),
+          pago: payNow,
+          valor: 5000,
+          ...(payNow ? {
+            dataPagamento: todayISO(),
+            metodoPagamento: 'referencia',
+            referencia: genRef()
+          } : {})
+        };
+        currentData.requisicoes.push(novo);
+        await saveCurrent();
+        closeModal();
+        renderTabs();
+        toast(payNow ? 'Requisição enviada e paga com sucesso.' : 'Requisição enviada com sucesso.');
+      });
+    }
+  }
+
+  /* ---------------- BOOT / EVENTS ---------------- */
+  document.getElementById('login-form').addEventListener('submit', function(ev){
+    ev.preventDefault();
+    tryLogin(qs('#in-numero').value.trim(), qs('#in-senha').value);
+  });
+
+  qsa('.demo-chip').forEach(chip=>{
+    chip.addEventListener('click', ()=>{
+      qs('#in-numero').value = chip.dataset.demo;
+      qs('#in-senha').value = 'demo123';
+    });
+  });
+
+  qs('#btn-reset-demo').addEventListener('click', async (ev)=>{
+    ev.preventDefault();
+    await resetDemo();
+  });
+
+  qs('#btn-logout').addEventListener('click', logout);
+  qs('#btn-blocked-logout').addEventListener('click', logout);
+
+  qsa('.tab-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      activeTab = btn.dataset.tab;
+      selectedCategory = null;
+      renderTabs();
+    });
+  });
+
+  qs('#modal-overlay').addEventListener('click', function(ev){
+    if(ev.target === this) closeModal();
+  });
+
+  ensureSeed().then(() => {
+    console.log('Sistema SISA pronto!');
+  });
+
+})();
+</script>
+</body>
+</html>
